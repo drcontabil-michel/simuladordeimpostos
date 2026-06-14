@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DR CONTÁBIL Michel — Calculadora Tributária para Médicos</title>
+  <meta name="description" content="Calculadora tributária para médicos: compare Lucro Presumido, Equiparação Hospitalar e Simples Nacional (Anexo III). DR CONTÁBIL — Especialistas em saúde." />
+
+  <!-- Google Fonts (conforme pedido) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --teal:#1A7A6E;
+      --gold:#C4A55A;
+      --bg:#F6F7F8;
+      --card:#FFFFFF;
+      --text:#101316;
+      --muted:#5D6A74;
+      --border:rgba(16,19,22,.10);
+      --shadow: 0 16px 40px rgba(16,19,22,.10);
+      --shadow-soft: 0 10px 22px rgba(16,19,22,.08);
+      --radius: 18px;
+      --radius-sm: 14px;
+      --success: #0F7A3B;
+      --warn: #8A5A00;
+      --danger:#B3261E;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"DM Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 600px at 15% -10%, rgba(26,122,110,.18), transparent 60%),
+        radial-gradient(900px 520px at 95% 10%, rgba(196,165,90,.22), transparent 55%),
+        var(--bg);
+    }
+    a{color:inherit}
+    .container{
+      width:min(1100px, 92vw);
+      margin:0 auto;
+      padding: 18px 0 56px;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(246,247,248,.82), rgba(246,247,248,.55));
+      border-bottom: 1px solid rgba(16,19,22,.06);
+    }
+    .header-inner{
+      width:min(1100px, 92vw);
+      margin:0 auto;
+      padding:14px 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width: 180px;
+    }
+    .brand .mark{
+      font-family:"Playfair Display", serif;
+      letter-spacing:.4px;
+      font-weight:700;
+      font-size: 18px;
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .pill{
+      font-size:12px;
+      padding:5px 9px;
+      border-radius: 999px;
+      border:1px solid rgba(196,165,90,.55);
+      background: rgba(196,165,90,.10);
+      color:#6A520F;
+      font-weight:700;
+    }
+    .brand .tagline{
+      font-size:12.5px;
+      color:var(--muted);
+      margin-top: -2px;
+    }
+
+    .top-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      border:0;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-weight:700;
+      letter-spacing:.2px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+      text-decoration:none;
+      white-space:nowrap;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn-primary{
+      background: linear-gradient(135deg, var(--teal), #0E6259);
+      color:white;
+      box-shadow: 0 14px 30px rgba(26,122,110,.22);
+    }
+    .btn-primary:hover{box-shadow: 0 18px 42px rgba(26,122,110,.28)}
+    .btn-ghost{
+      background: rgba(255,255,255,.65);
+      border:1px solid rgba(16,19,22,.10);
+      color:var(--text);
+    }
+    .btn-ghost:hover{background: rgba(255,255,255,.82)}
+    .btn-whatsapp{
+      background: linear-gradient(135deg, var(--gold), #B08F3F);
+      color:#1b1406;
+      box-shadow: 0 14px 30px rgba(196,165,90,.25);
+    }
+
+    main{padding-top:18px}
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items:stretch;
+      margin: 12px 0 18px;
+    }
+    .hero-card{
+      background: rgba(255,255,255,.70);
+      border:1px solid rgba(16,19,22,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(400px 220px at 10% 0%, rgba(26,122,110,.22), transparent 65%),
+        radial-gradient(420px 240px at 100% 0%, rgba(196,165,90,.22), transparent 62%);
+      opacity:.55;
+      pointer-events:none;
+      filter:saturate(1.05);
+    }
+    .hero-card > *{position:relative}
+    .title{
+      font-family:"Playfair Display", serif;
+      font-size: clamp(24px, 2.4vw, 34px);
+      margin:0 0 6px 0;
+      letter-spacing: .2px;
+      line-height:1.15;
+    }
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+      font-size: 14.5px;
+      max-width: 64ch;
+    }
+    .note{
+      margin-top:12px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(26,122,110,.30);
+      background: rgba(26,122,110,.08);
+      color:#0B3E39;
+      font-size: 13px;
+      line-height:1.45;
+    }
+
+    .input-card{
+      background: rgba(255,255,255,.86);
+      border:1px solid rgba(16,19,22,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+    .field-label{
+      font-weight:800;
+      letter-spacing:.2px;
+      margin-bottom: 2px;
+    }
+    .field-help{
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: -6px;
+      line-height:1.35;
+    }
+    .row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .money{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      width:100%;
+    }
+    .prefix{
+      font-weight:900;
+      color: rgba(16,19,22,.55);
+      background: rgba(16,19,22,.04);
+      border: 1px solid rgba(16,19,22,.10);
+      border-radius: 12px;
+      padding: 10px 12px;
+      user-select:none;
+    }
+    input[type="text"], input[type="number"]{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(16,19,22,.12);
+      background: white;
+      font-size: 16px;
+      outline:none;
+      transition: box-shadow .12s ease, border-color .12s ease;
+    }
+    input[type="text"]:focus, input[type="number"]:focus{
+      border-color: rgba(26,122,110,.55);
+      box-shadow: 0 0 0 4px rgba(26,122,110,.14);
+    }
+    .slider{
+      width:100%;
+      accent-color: var(--teal);
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+    .actions .btn{flex: 1 1 180px}
+    .mini{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-size: 12.5px;
+    }
+    .mini b{color:var(--text)}
+    .badges{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top: 2px;
+    }
+    .badge{
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(16,19,22,.10);
+      background: rgba(255,255,255,.70);
+      color: var(--muted);
+    }
+    .badge strong{color:var(--text)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card{
+      border-radius: var(--radius);
+      border:1px solid rgba(16,19,22,.08);
+      background: rgba(255,255,255,.85);
+      box-shadow: var(--shadow-soft);
+      padding: 16px;
+      overflow:hidden;
+      position:relative;
+      min-height: 140px;
+      transform: translateY(4px);
+      opacity: .85;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+    .card.show{
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius: var(--radius);
+      pointer-events:none;
+      background: radial-gradient(420px 240px at 0% 0%, rgba(26,122,110,.12), transparent 55%);
+      opacity:.8;
+    }
+    .card > *{position:relative}
+    .card h3{
+      margin:0 0 4px 0;
+      font-size: 14px;
+      letter-spacing:.2px;
+      text-transform: uppercase;
+      color: rgba(16,19,22,.65);
+    }
+    .big{
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      margin: 6px 0 6px;
+    }
+    .sub{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .meta{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .chip{
+      border-radius: 999px;
+      border: 1px solid rgba(16,19,22,.10);
+      background: rgba(255,255,255,.65);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .chip strong{color:var(--text)}
+    .chip.good{
+      border-color: rgba(26,122,110,.35);
+      background: rgba(26,122,110,.10);
+      color:#0B3E39;
+    }
+    .chip.gold{
+      border-color: rgba(196,165,90,.55);
+      background: rgba(196,165,90,.14);
+      color:#5E4A16;
+    }
+
+    .panel{
+      border-radius: var(--radius);
+      border:1px solid rgba(16,19,22,.08);
+      background: rgba(255,255,255,.85);
+      box-shadow: var(--shadow-soft);
+      padding: 16px;
+    }
+    .panel h4{
+      margin:0 0 10px 0;
+      font-size: 14px;
+      letter-spacing:.2px;
+      text-transform: uppercase;
+      color: rgba(16,19,22,.65);
+    }
+
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid rgba(16,19,22,.10);
+      background: rgba(255,255,255,.75);
+    }
+    th, td{
+      padding: 10px 10px;
+      text-align:left;
+      border-bottom: 1px solid rgba(16,19,22,.08);
+      font-size: 13.5px;
+    }
+    th{
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      color: rgba(16,19,22,.65);
+      background: rgba(16,19,22,.03);
+    }
+    tr:last-child td{border-bottom:0}
+    td:last-child, th:last-child{text-align:right}
+
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .kpi .line{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(16,19,22,.10);
+      background: rgba(255,255,255,.70);
+      font-size: 13.5px;
+    }
+    .kpi .line b{font-weight:900}
+    .kpi .line .good{color: var(--success)}
+    .kpi .line .warn{color: var(--warn)}
+    .kpi .line .danger{color: var(--danger)}
+
+    footer{
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height:1.45;
+      text-align:center;
+      padding: 22px 0 8px;
+    }
+
+    .hidden{display:none !important}
+
+    @media (max-width: 920px){
+      .hero{grid-template-columns: 1fr}
+      .cards{grid-template-columns: 1fr}
+      .two{grid-template-columns: 1fr}
+      .top-cta{display:none}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand" aria-label="Marca">
+      <div class="mark">
+        <span>Dr. Contábil Michel</span>
+        <span class="pill">DR CONTÁBIL</span>
+      </div>
+      <div class="tagline">Especialistas em saúde</div>
+    </div>
+
+    <div class="top-cta">
+      <a class="btn btn-ghost" href="#resultados">Ver resultados</a>
+      <a class="btn btn-whatsapp" id="topWhatsapp" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <h1 class="title">Calculadora tributária para médicos</h1>
+        <p class="subtitle">
+          Informe o faturamento mensal e compare <strong>Lucro Presumido (atual)</strong>,
+          <strong>Lucro Presumido com Equiparação Hospitalar</strong> e <strong>Simples Nacional (Anexo III)</strong>.
+          Resultados em valores anuais, alíquota efetiva e projeções de economia.
+        </p>
+        <div class="note">
+          <strong>Como funciona:</strong> usamos as alíquotas informadas para Lucro Presumido e Equiparação.
+          No Simples Nacional, calculamos a <strong>alíquota efetiva</strong> pelo Anexo III com base no faturamento anual
+          ($$12 \times$$ faturamento mensal), aplicando a fórmula do Simples.
+        </div>
+      </div>
+
+      <div class="input-card" aria-label="Entrada de dados">
+        <div>
+          <div class="field-label">Faturamento mensal da clínica/consultório</div>
+          <div class="field-help">Dica: você pode digitar ou usar o slider para simular cenários rapidamente.</div>
+        </div>
+
+        <div class="money">
+          <div class="prefix">R$</div>
+          <input id="monthlyInput" inputmode="decimal" autocomplete="off" type="text" placeholder="Ex.: 50.000,00" />
+        </div>
+
+        <input id="monthlySlider" class="slider" type="range" min="0" max="500000" step="500" value="50000" aria-label="Slider de faturamento mensal"/>
+
+        <div class="mini">
+          <span>Mín.: <b>R$ 0</b></span>
+          <span>Máx.: <b>R$ 500.000</b></span>
+        </div>
+
+        <div class="badges" aria-label="Premissas usadas">
+          <span class="badge">LP atual: <strong>16,33%</strong></span>
+          <span class="badge">LP + Equiparação: <strong>7,93%</strong></span>
+          <span class="badge">Simples: <strong>Anexo III</strong></span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="calcBtn" type="button">Calcular</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">Limpar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultados" class="grid">
+      <div class="panel" aria-label="Resumo principal">
+        <h4>Resumo</h4>
+        <div class="kpi">
+          <div class="line">
+            <span>Economia anual (LP atual vs. Equiparação)</span>
+            <b class="good" id="saveAnnual">—</b>
+          </div>
+          <div class="line">
+            <span>Redução percentual</span>
+            <b class="good" id="savePercent">—</b>
+          </div>
+          <div class="line">
+            <span>Faturamento anual considerado</span>
+            <b id="annualRevenue">—</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards" aria-label="Comparativo de regimes">
+        <article class="card" id="cardLP">
+          <h3>Lucro Presumido (atual)</h3>
+          <div class="big" id="lpTax">—</div>
+          <div class="sub">Imposto anual estimado</div>
+          <div class="meta">
+            <span class="chip"><strong>Alíquota</strong> <span id="lpRate">—</span></span>
+          </div>
+        </article>
+
+        <article class="card" id="cardEQ">
+          <h3>LP + Equiparação Hospitalar</h3>
+          <div class="big" id="eqTax">—</div>
+          <div class="sub">Imposto anual estimado</div>
+          <div class="meta">
+            <span class="chip good"><strong>Alíquota</strong> <span id="eqRate">—</span></span>
+            <span class="chip gold"><strong>Detalhamento</strong> abaixo</span>
+          </div>
+        </article>
+
+        <article class="card" id="cardSN">
+          <h3>Simples Nacional (Anexo III)</h3>
+          <div class="big" id="snTax">—</div>
+          <div class="sub">Imposto anual estimado</div>
+          <div class="meta">
+            <span class="chip"><strong>Alíquota efetiva</strong> <span id="snRate">—</span></span>
+            <span class="chip"><strong>Faixa</strong> <span id="snBracket">—</span></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="two">
+        <div class="panel" aria-label="Detalhamento Equiparação Hospitalar">
+          <h4>Detalhamento — LP + Equiparação Hospitalar</h4>
+          <table aria-label="Tabela de tributos no Lucro Presumido com Equiparação">
+            <thead>
+              <tr>
+                <th>Tributo</th>
+                <th>Base / Regra</th>
+                <th>Alíquota efetiva</th>
+                <th>Valor anual</th>
+              </tr>
+            </thead>
+            <tbody id="eqBreakdownBody">
+              <tr><td colspan="4">—</td></tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="3">Total</th>
+                <th id="eqTotalFoot">—</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="panel" aria-label="Projeção de economia">
+          <h4>Projeção acumulada de economia (LP atual vs. Equiparação)</h4>
+          <table aria-label="Tabela de projeções de economia">
+            <thead>
+              <tr>
+                <th>Horizonte</th>
+                <th>Economia acumulada</th>
+              </tr>
+            </thead>
+            <tbody id="projectionBody">
+              <tr><td colspan="2">—</td></tr>
+            </tbody>
+          </table>
+
+          <div style="height:10px"></div>
+
+          <a class="btn btn-whatsapp" id="whatsappBtn" target="_blank" rel="noopener" style="width:100%; justify-content:center;">
+            Quero simular meu caso no WhatsApp
+          </a>
+          <div class="field-help" style="margin-top:10px">
+            O WhatsApp será aberto com uma mensagem pré-preenchida usando seus valores informados.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Disclaimer:</strong> Cálculo meramente estimativo. Consulte um contador especializado.
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  // =========================
+  // Utilidades de formatação
+  // =========================
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const pct = (v) => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+  function clamp(n, min, max){ return Math.min(max, Math.max(min, n)); }
+
+  // Aceita "50.000,00" / "50000" / "50,000.00" e converte para número em BRL
+  function parseBRL(input){
+    if (typeof input !== 'string') return 0;
+    const s = input.trim();
+    if (!s) return 0;
+
+    // Mantém dígitos e separadores
+    const clean = s.replace(/[^\d.,-]/g, '');
+
+    // Estratégia:
+    // - Se tem vírgula e ponto, assume pt-BR (ponto milhar, vírgula decimal) OU en-US (vírgula milhar, ponto decimal).
+    // - Decide pelo último separador como decimal.
+    const lastComma = clean.lastIndexOf(',');
+    const lastDot = clean.lastIndexOf('.');
+    let normalized = clean;
+
+    if (lastComma !== -1 || lastDot !== -1){
+      const decSep = (lastComma > lastDot) ? ',' : '.';
+      // Remove separadores de milhar (o outro)
+      if (decSep === ','){
+        normalized = normalized.replace(/\./g, '').replace(',', '.');
+      } else {
+        normalized = normalized.replace(/,/g, '');
+      }
+    }
+    const num = Number(normalized);
+    return Number.isFinite(num) ? Math.max(0, num) : 0;
+  }
+
+  function formatInputBRLValue(n){
+    // Formata como "50.000,00" sem o "R$"
+    const s = brl.format(n);
+    return s.replace(/^R\$\s?/, '');
+  }
+
+  function animateCards(){
+    const ids = ['cardLP','cardEQ','cardSN'];
+    ids.forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.classList.remove('show');
+      setTimeout(() => el.classList.add('show'), 60 + i * 90);
+    });
+  }
+
+  // =========================
+  // Regras dos regimes
+  // =========================
+  const LP_RATE = 0.1633;
+
+  // Equiparação (alíquotas efetivas informadas pelo usuário)
+  const EQ_LINES = [
+    { name: 'IRPJ',   rule: 'Base 8% × 15%',  rate: 0.0120 },
+    { name: 'CSLL',   rule: 'Base 12% × 9%',  rate: 0.0108 },
+    { name: 'PIS',    rule: 'Alíquota',       rate: 0.0065 },
+    { name: 'COFINS', rule: 'Alíquota',       rate: 0.0300 },
+    { name: 'ISS',    rule: 'Alíquota',       rate: 0.0200 },
+  ];
+  const EQ_RATE = EQ_LINES.reduce((acc, x) => acc + x.rate, 0); // 7,93%
+
+  // Simples Nacional — Anexo III (tabela padrão)
+  // Faixas por RBT12 (receita bruta acumulada 12 meses) e "parcela a deduzir"
+  // Alíquota efetiva: (RBT12 * AliqNominal - PD) / RBT12
+  // Observação: cálculo estimativo; não considera fator R, CPP, sublimites de ISS etc.
+  const SN_ANEXO_III = [
+    { faixa: 1, min: 0,        max: 180000,  nominal: 0.06,   pd: 0 },
+    { faixa: 2, min: 180000.01,max: 360000,  nominal: 0.112,  pd: 9360 },
+    { faixa: 3, min: 360000.01,max: 720000,  nominal: 0.135,  pd: 17640 },
+    { faixa: 4, min: 720000.01,max: 1800000, nominal: 0.16,   pd: 35640 },
+    { faixa: 5, min: 1800000.01,max: 3600000, nominal: 0.21,  pd: 125640 },
+    { faixa: 6, min: 3600000.01,max: 4800000, nominal: 0.33,  pd: 648000 },
+  ];
+
+  function simplesAnexoIII(rbt12){
+    // Limita ao teto do Simples (R$ 4,8 mi)
+    const r = clamp(rbt12, 0, 4800000);
+
+    let row = SN_ANEXO_III.find(x => r >= x.min && r <= x.max);
+    if (!row) row = SN_ANEXO_III[SN_ANEXO_III.length - 1];
+
+    if (r <= 0){
+      return { bracket: row.faixa, effectiveRate: 0, nominal: row.nominal, pd: row.pd };
+    }
+
+    const effectiveRate = ((r * row.nominal) - row.pd) / r;
+    return { bracket: row.faixa, effectiveRate: Math.max(0, effectiveRate), nominal: row.nominal, pd: row.pd };
+  }
+
+  // =========================
+  // Elementos
+  // =========================
+  const monthlyInput = document.getElementById('monthlyInput');
+  const monthlySlider = document.getElementById('monthlySlider');
+  const calcBtn = document.getElementById('calcBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const saveAnnualEl = document.getElementById('saveAnnual');
+  const savePercentEl = document.getElementById('savePercent');
+  const annualRevenueEl = document.getElementById('annualRevenue');
+
+  const lpTaxEl = document.getElementById('lpTax');
+  const lpRateEl = document.getElementById('lpRate');
+
+  const eqTaxEl = document.getElementById('eqTax');
+  const eqRateEl = document.getElementById('eqRate');
+
+  const snTaxEl = document.getElementById('snTax');
+  const snRateEl = document.getElementById('snRate');
+  const snBracketEl = document.getElementById('snBracket');
+
+  const eqBreakdownBody = document.getElementById('eqBreakdownBody');
+  const eqTotalFoot = document.getElementById('eqTotalFoot');
+  const projectionBody = document.getElementById('projectionBody');
+
+  const whatsappBtn = document.getElementById('whatsappBtn');
+  const topWhatsapp = document.getElementById('topWhatsapp');
+
+  function buildWhatsAppLink({ monthly, annual, lpAnnualTax, eqAnnualTax, snAnnualTax, snEffRate, snBracket, economyAnnual, reduction }){
+    const base = 'https://wa.me/5567992879052?text=';
+    const msg =
+`Olá! Vim pela calculadora tributária do DR CONTÁBIL (Especialistas em saúde).
+
+Meu faturamento mensal estimado é: ${brl.format(monthly)}
+Faturamento anual (12×): ${brl.format(annual)}
+
+Comparativo anual:
+• Lucro Presumido (16,33%): ${brl.format(lpAnnualTax)}
+• LP + Equiparação (7,93%): ${brl.format(eqAnnualTax)}
+• Simples (Anexo III, faixa ${snBracket}, aliq. efetiva ${pct(snEffRate)}): ${brl.format(snAnnualTax)}
+
+Economia anual (LP vs Equiparação): ${brl.format(economyAnnual)} (${pct(reduction)} de redução)
+
+Quero entender se a Equiparação Hospitalar se aplica ao meu caso e quais são os próximos passos.`;
+    return base + encodeURIComponent(msg);
+  }
+
+  function renderEqBreakdown(annualRevenue){
+    const rows = EQ_LINES.map(line => {
+      const annualTax = annualRevenue * line.rate;
+      return `
+        <tr>
+          <td><strong>${line.name}</strong></td>
+          <td>${line.rule}</td>
+          <td>${pct(line.rate)}</td>
+          <td>${brl.format(annualTax)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    eqBreakdownBody.innerHTML = rows;
+    eqTotalFoot.textContent = brl.format(annualRevenue * EQ_RATE);
+  }
+
+  function renderProjection(economyAnnual){
+    const horizons = [1,3,5,10];
+    const rows = horizons.map(h => {
+      const acc = economyAnnual * h;
+      return `<tr><td><strong>${h} ano${h>1?'s':''}</strong></td><td style="text-align:right">${brl.format(acc)}</td></tr>`;
+    }).join('');
+    projectionBody.innerHTML = rows;
+  }
+
+  function calculate(){
+    const monthly = parseBRL(monthlyInput.value);
+    const annual = monthly * 12;
+
+    // Regimes
+    const lpAnnualTax = annual * LP_RATE;
+    const eqAnnualTax = annual * EQ_RATE;
+
+    const sn = simplesAnexoIII(annual);
+    const snAnnualTax = annual * sn.effectiveRate;
+
+    // Economia
+    const economyAnnual = lpAnnualTax - eqAnnualTax;
+    const reduction = lpAnnualTax > 0 ? (economyAnnual / lpAnnualTax) : 0;
+
+    // Outputs
+    annualRevenueEl.textContent = brl.format(annual);
+
+    saveAnnualEl.textContent = brl.format(economyAnnual);
+    saveAnnualEl.className = economyAnnual >= 0 ? 'good' : 'danger';
+
+    savePercentEl.textContent = pct(reduction);
+    savePercentEl.className = reduction >= 0 ? 'good' : 'danger';
+
+    lpTaxEl.textContent = brl.format(lpAnnualTax);
+    lpRateEl.textContent = pct(LP_RATE);
+
+    eqTaxEl.textContent = brl.format(eqAnnualTax);
+    eqRateEl.textContent = pct(EQ_RATE);
+
+    snTaxEl.textContent = brl.format(snAnnualTax);
+    snRateEl.textContent = pct(sn.effectiveRate);
+    snBracketEl.textContent = `Faixa ${sn.faixa}`;
+
+    renderEqBreakdown(annual);
+    renderProjection(economyAnnual);
+
+    // WhatsApp
+    const link = buildWhatsAppLink({
+      monthly, annual, lpAnnualTax, eqAnnualTax, snAnnualTax,
+      snEffRate: sn.effectiveRate, snBracket: sn.faixa,
+      economyAnnual, reduction
+    });
+    whatsappBtn.href = link;
+    topWhatsapp.href = link;
+
+    animateCards();
+    document.getElementById('resultados').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  // =========================
+  // Interação: input + slider
+  // =========================
+  function syncFromSlider(){
+    const monthly = Number(monthlySlider.value || 0);
+    monthlyInput.value = formatInputBRLValue(monthly);
+  }
+
+  function syncSliderFromInput(){
+    const monthly = parseBRL(monthlyInput.value);
+    monthlySlider.value = String(clamp(Math.round(monthly / 500) * 500, Number(monthlySlider.min), Number(monthlySlider.max)));
+  }
+
+  monthlySlider.addEventListener('input', () => {
+    syncFromSlider();
+  });
+
+  // Formata ao sair do campo
+  monthlyInput.addEventListener('blur', () => {
+    const monthly = parseBRL(monthlyInput.value);
+    monthlyInput.value = formatInputBRLValue(monthly);
+    syncSliderFromInput();
+  });
+
+  // Enter para calcular
+  monthlyInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      calculate();
+    }
+  });
+
+  calcBtn.addEventListener('click', calculate);
+
+  resetBtn.addEventListener('click', () => {
+    monthlyInput.value = '';
+    monthlySlider.value = '50000';
+    syncFromSlider();
+
+    // Limpa outputs
+    const dash = '—';
+    saveAnnualEl.textContent = dash;
+    savePercentEl.textContent = dash;
+    annualRevenueEl.textContent = dash;
+
+    lpTaxEl.textContent = dash; lpRateEl.textContent = dash;
+    eqTaxEl.textContent = dash; eqRateEl.textContent = dash;
+    snTaxEl.textContent = dash; snRateEl.textContent = dash; snBracketEl.textContent = dash;
+
+    eqBreakdownBody.innerHTML = `<tr><td colspan="4">—</td></tr>`;
+    eqTotalFoot.textContent = dash;
+    projectionBody.innerHTML = `<tr><td colspan="2">—</td></tr>`;
+
+    const baseLink = 'https://wa.me/5567992879052?text=' + encodeURIComponent('Olá! Vim pela calculadora do DR CONTÁBIL (Especialistas em saúde). Quero tirar uma dúvida.');
+    whatsappBtn.href = baseLink;
+    topWhatsapp.href = baseLink;
+
+    ['cardLP','cardEQ','cardSN'].forEach(id => document.getElementById(id).classList.remove('show'));
+  });
+
+  // Inicialização
+  syncFromSlider();
+  const baseLink = 'https://wa.me/5567992879052?text=' + encodeURIComponent('Olá! Vim pela calculadora do DR CONTÁBIL (Especialistas em saúde). Quero simular meu caso.');
+  whatsappBtn.href = baseLink;
+  topWhatsapp.href = baseLink;
+
+  // Mostra cards com leve animação ao carregar (visual premium)
+  setTimeout(() => animateCards(), 250);
+})();
+</script>
+</body>
+</html>
